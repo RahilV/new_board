@@ -1,0 +1,138 @@
+/* Additions shared by scoreboardNational.html and scoreboardInternational.html.
+   Loaded after scoreboardV6.css. */
+
+/* ---------- On-stream state / country line ---------- */
+
+#player1StateName .stateRow,
+#player2StateName .stateRow {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+}
+
+/* Mirrored so the flag sits on the outer edge of the right-hand panel. */
+#player2StateName .stateRow {
+	flex-direction: row-reverse;
+}
+
+#player1StateText,
+#player2StateText {
+	display: block;
+	flex: 0 1 auto;
+	min-width: 0;
+	height: auto;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.countryFlag {
+	flex: 0 0 auto;
+	width: 28px;
+	height: 21px;
+	object-fit: cover;
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.countryFlag[hidden] {
+	display: none;
+}
+
+/* ---------- Control panel dropdown ---------- */
+
+.locationPicker {
+	position: relative;
+	width: 100%;
+}
+
+.locationPicker input {
+	padding-right: 30px;
+}
+
+.locationPicker.hasFlagSlot input {
+	padding-left: 42px;
+}
+
+.locationPickerCaret {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	width: 0;
+	height: 0;
+	margin-top: -2px;
+	border-left: 5px solid transparent;
+	border-right: 5px solid transparent;
+	border-top: 6px solid #55556f;
+	text-shadow: none;
+	pointer-events: none;
+}
+
+.locationPickerInputFlag {
+	position: absolute;
+	top: 50%;
+	left: 10px;
+	width: 24px;
+	height: 18px;
+	margin-top: -9px;
+	object-fit: cover;
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+	pointer-events: none;
+}
+
+.locationPickerInputFlag[hidden] {
+	display: none;
+}
+
+.locationPickerList {
+	position: fixed;
+	z-index: 1000;
+	margin: 0;
+	padding: 4px;
+	box-sizing: border-box;
+	list-style: none;
+	overflow-y: auto;
+	background-color: #15152a;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+	font-family: 'Poppins', sans-serif;
+	font-size: 14px;
+	color: #ffffff;
+}
+
+.locationPickerList[hidden] {
+	display: none;
+}
+
+.locationPickerList li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.locationPickerList li:hover,
+.locationPickerList li.active {
+	background-color: #3a3a55;
+}
+
+.locationPickerList li img {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 18px;
+	object-fit: cover;
+	border-radius: 2px;
+}
+
+.locationPickerList li.locationPickerEmpty {
+	color: #9aa0c3;
+	font-size: 13px;
+	cursor: default;
+	background: none;
+}
