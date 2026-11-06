@@ -1,5 +1,5 @@
-// Searchable dropdown for the state/country inputs on the National and
-// International scoreboards. It enhances an existing <input> rather than
+// Searchable dropdown for the country inputs on the
+// International scoreboard. It enhances an existing <input> rather than
 // replacing it, so the page's listeners, undo snapshots and swap logic keep
 // working on the same element. Typed values that aren't in the list are allowed.
 //
@@ -108,7 +108,7 @@ function attachLocationPicker(input, options) {
 		const margin = 8;
 		const below = window.innerHeight - rect.bottom - margin;
 		const above = rect.top - margin;
-		const openUp = below < 200 && above > below;
+		const openUp = below < 300 && above > below;
 
 		list.style.left = `${rect.left}px`;
 		list.style.width = `${Math.max(rect.width, 280)}px`;

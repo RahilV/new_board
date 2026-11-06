@@ -107,141 +107,130 @@
 			<div id="player2playing" hidden>PLAYING</div>
 		</div>
 		
+		<!-- Control panel laid out like the scoreboard: each player's card holds
+		     everything for that player, and the cards swap sides with the players. -->
 		<div id="inputSection">
-			<div id="player1Inputs" class="inputColumn player1Column">
-				<div class="playerColumnHeader">Player 1</div>
-
-				<label for="player1NameInput">Player 1 Name:</label>
-				<input type="text" id="player1NameInput" placeholder="Enter Player 1 Name" maxlength="24">
-
-				<label for="player1StateInput">Player 1 Country:</label>
-				<input type="text" id="player1StateInput" placeholder="Select or type a country" maxlength="50">
-
-				<label for="player1SetScoreInput">Player 1 Set Score:</label>
-				<div class="stepperRow">
-					<button type="button" class="stepBtn" data-action="dec" data-target="player1SetScoreInput" aria-label="Decrease Player 1 set score">&minus;</button>
-					<input type="number" id="player1SetScoreInput" placeholder="0-3" min="0" max="3">
-					<button type="button" class="stepBtn" data-action="inc" data-target="player1SetScoreInput" aria-label="Increase Player 1 set score">+</button>
+			<div id="player1Inputs" class="inputColumn playerCard player1Column">
+				<div class="playerColumnHeader">
+					<div class="playerHeaderName" id="player1Header">Player 1</div>
+					<div class="playerHeaderTag">Player 1</div>
 				</div>
 
-				<label for="player1ScoreInput">Player 1 Score:</label>
-				<div class="stepperRow">
-					<button type="button" class="stepBtn" data-action="dec" data-target="player1ScoreInput" aria-label="Decrease Player 1 score">&minus;</button>
-					<input type="number" id="player1ScoreInput" placeholder="Enter Player 1 Score" min="0" max="99">
-					<button type="button" class="stepBtn" data-action="inc" data-target="player1ScoreInput" aria-label="Increase Player 1 score">+</button>
-				</div>
-			</div>
-
-			<div id="player2Inputs" class="inputColumn player2Column">
-				<div class="playerColumnHeader">Player 2</div>
-
-				<label for="player2NameInput">Player 2 Name:</label>
-				<input type="text" id="player2NameInput" placeholder="Enter Player 2 Name" maxlength="24">
-
-				<label for="player2StateInput">Player 2 Country:</label>
-				<input type="text" id="player2StateInput" placeholder="Select or type a country" maxlength="50">
-
-				<label for="player2SetScoreInput">Player 2 Set Score:</label>
-				<div class="stepperRow">
-					<button type="button" class="stepBtn" data-action="dec" data-target="player2SetScoreInput" aria-label="Decrease Player 2 set score">&minus;</button>
-					<input type="number" id="player2SetScoreInput" placeholder="0-3" min="0" max="3">
-					<button type="button" class="stepBtn" data-action="inc" data-target="player2SetScoreInput" aria-label="Increase Player 2 set score">+</button>
-				</div>
-
-				<label for="player2ScoreInput">Player 2 Score:</label>
-				<div class="stepperRow">
-					<button type="button" class="stepBtn" data-action="dec" data-target="player2ScoreInput" aria-label="Decrease Player 2 score">&minus;</button>
-					<input type="number" id="player2ScoreInput" placeholder="Enter Player 2 Score" min="0" max="99">
-					<button type="button" class="stepBtn" data-action="inc" data-target="player2ScoreInput" aria-label="Increase Player 2 score">+</button>
-				</div>
-			</div>
-
-			<!-- Board / match settings -->
-			<div id="boardInputs" class="inputColumn">
-				<label for="currentBoardInput">Current Board:</label>
-				<div class="stepperRow">
-					<button type="button" class="stepBtn" data-action="dec" data-target="currentBoardInput" aria-label="Previous board">&minus;</button>
-					<input type="number" id="currentBoardInput" placeholder="0-25" min="0" max="25" value="0">
-					<button type="button" class="stepBtn" data-action="inc" data-target="currentBoardInput" aria-label="Next board">+</button>
-				</div>
-
-				<div id="swapPlayersContainer" class="actionGroup">
-					<button id="swapPlayersButton">Swap Players</button>
-				</div>
-				<!-- Add Disable Inputs Checkbox -->
-				<div class="checkboxContainer">
-					<label for="disableInputsCheckbox">
-						<input type="checkbox" id="disableInputsCheckbox">
-						Disable Player Name and Country Inputs
-					</label>
-				</div>
-
-				<div class="activePlayerContainer">
-					<label for="activePlayer1">
-						<input type="checkbox" id="activePlayer1" class="activePlayerCheckbox">
-						Highlight Player 1
-					</label>
-					<label for="activePlayer2">
-						<input type="checkbox" id="activePlayer2" class="activePlayerCheckbox">
-						Highlight Player 2
-					</label>
-				</div>
-			</div>
-
-			<!-- Queen / Winner -->
-			<div id="queenWinnerInputs" class="inputColumn">
-				<label for="queenPocketedDropdown">Select Player to pocket Queen:</label>
-				<div class="actionContainer">
-					<div id="queenPocketedInputs" class="actionGroup">
-						<select id="queenPocketedDropdown">
-							<option value="player1">Player 1</option>
-							<option value="player2">Player 2</option>
-						</select>
-						<button id="queenPocketedButton">Announce Queen</button>
+				<div class="fieldRow">
+					<div class="field">
+						<label for="player1NameInput">Name</label>
+						<input type="text" id="player1NameInput" placeholder="Player 1 name" maxlength="24">
 					</div>
-					<button id="clearQueenButton" type="button">Clear Queen Icon</button>
-
-					<label for="winnerDropdown">Select Winner (current board):</label>
-					<div id="winnerInputs" class="actionGroup">
-						<select id="winnerDropdown">
-							<option value="player1">Player 1</option>
-							<option value="player2">Player 2</option>
-						</select>
-						<button id="winnerButton">Announce Winner</button>
+					<div class="field">
+						<label for="player1StateInput">Country</label>
+						<input type="text" id="player1StateInput" placeholder="Select or type a country" maxlength="50">
 					</div>
 				</div>
-			</div>
 
-			<!-- Slams -->
-			<div id="slamInputs" class="inputColumn">
-				<label for="whiteSlamDropdown">Select White Slam:</label>
-				<div class="actionContainer">
-					<div id="whiteSlamGroup" class="actionGroup">
-						<select id="whiteSlamDropdown">
-							<option value="player1">Player 1</option>
-							<option value="player2">Player 2</option>
-						</select>
-						<button id="whiteSlamButton">Announce White Slam</button>
+				<div class="fieldRow">
+					<div class="field">
+						<label for="player1SetScoreInput">Sets</label>
+						<div class="stepperRow">
+							<button type="button" class="stepBtn" data-action="dec" data-target="player1SetScoreInput" aria-label="Decrease Player 1 sets">&minus;</button>
+							<input type="number" id="player1SetScoreInput" placeholder="0" min="0" max="3">
+							<button type="button" class="stepBtn" data-action="inc" data-target="player1SetScoreInput" aria-label="Increase Player 1 sets">+</button>
+						</div>
 					</div>
-					<label for="blackSlamDropdown">Select Black Slam:</label>
-					<div id="blackSlamGroup" class="actionGroup">
-						<select id="blackSlamDropdown">
-							<option value="player1">Player 1</option>
-							<option value="player2">Player 2</option>
-						</select>
-						<button id="blackSlamButton">Announce Black Slam</button>
+					<div class="field">
+						<label for="player1ScoreInput">Score</label>
+						<div class="stepperRow">
+							<button type="button" class="stepBtn" data-action="dec" data-target="player1ScoreInput" aria-label="Decrease Player 1 score">&minus;</button>
+							<input type="number" id="player1ScoreInput" placeholder="0" min="0" max="99">
+							<button type="button" class="stepBtn" data-action="inc" data-target="player1ScoreInput" aria-label="Increase Player 1 score">+</button>
+						</div>
 					</div>
 				</div>
+
+				<div class="announceGrid">
+					<button type="button" class="announceBtn" data-announce="queen" data-player="player1">Queen</button>
+					<button type="button" class="announceBtn" data-announce="winner" data-player="player1">Won Board</button>
+					<button type="button" class="announceBtn" data-announce="whiteSlam" data-player="player1">White Slam</button>
+					<button type="button" class="announceBtn" data-announce="blackSlam" data-player="player1">Black Slam</button>
+				</div>
+
+				<label class="playingToggle" for="activePlayer1">
+					<input type="checkbox" id="activePlayer1" class="activePlayerCheckbox">
+					Playing
+				</label>
 			</div>
 
-			<!-- Match controls -->
-			<div id="matchControlsColumn" class="inputColumn">
-				<button id="undoButton" type="button" disabled>Undo Last Action (Ctrl+Z)</button>
+			<!-- Shared match controls -->
+			<div id="matchControlsColumn" class="inputColumn centreColumn">
+				<div class="field">
+					<label for="currentBoardInput">Board</label>
+					<div class="stepperRow">
+						<button type="button" class="stepBtn" data-action="dec" data-target="currentBoardInput" aria-label="Previous board">&minus;</button>
+						<input type="number" id="currentBoardInput" placeholder="0" min="0" max="25" value="0">
+						<button type="button" class="stepBtn" data-action="inc" data-target="currentBoardInput" aria-label="Next board">+</button>
+					</div>
+				</div>
+
+				<button id="swapPlayersButton" type="button">Swap Players</button>
+				<button id="undoButton" type="button" disabled>Undo (Ctrl+Z)</button>
+				<button id="clearQueenButton" type="button">Clear Queen Icon</button>
+
+				<label class="checkboxContainer" for="disableInputsCheckbox">
+					<input type="checkbox" id="disableInputsCheckbox">
+					Lock names and countries
+				</label>
 
 				<div id="shortcutLegend">
-					Shortcuts: <b>Ctrl+Z</b> Undo &middot; <b>1</b>/<b>2</b> Toggle highlight
-					(disabled while typing in a text field)
+					<b>Ctrl+Z</b> Undo &middot; <b>1</b>/<b>2</b> Toggle Playing
 				</div>
+			</div>
+
+			<div id="player2Inputs" class="inputColumn playerCard player2Column">
+				<div class="playerColumnHeader">
+					<div class="playerHeaderName" id="player2Header">Player 2</div>
+					<div class="playerHeaderTag">Player 2</div>
+				</div>
+
+				<div class="fieldRow">
+					<div class="field">
+						<label for="player2NameInput">Name</label>
+						<input type="text" id="player2NameInput" placeholder="Player 2 name" maxlength="24">
+					</div>
+					<div class="field">
+						<label for="player2StateInput">Country</label>
+						<input type="text" id="player2StateInput" placeholder="Select or type a country" maxlength="50">
+					</div>
+				</div>
+
+				<div class="fieldRow">
+					<div class="field">
+						<label for="player2SetScoreInput">Sets</label>
+						<div class="stepperRow">
+							<button type="button" class="stepBtn" data-action="dec" data-target="player2SetScoreInput" aria-label="Decrease Player 2 sets">&minus;</button>
+							<input type="number" id="player2SetScoreInput" placeholder="0" min="0" max="3">
+							<button type="button" class="stepBtn" data-action="inc" data-target="player2SetScoreInput" aria-label="Increase Player 2 sets">+</button>
+						</div>
+					</div>
+					<div class="field">
+						<label for="player2ScoreInput">Score</label>
+						<div class="stepperRow">
+							<button type="button" class="stepBtn" data-action="dec" data-target="player2ScoreInput" aria-label="Decrease Player 2 score">&minus;</button>
+							<input type="number" id="player2ScoreInput" placeholder="0" min="0" max="99">
+							<button type="button" class="stepBtn" data-action="inc" data-target="player2ScoreInput" aria-label="Increase Player 2 score">+</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="announceGrid">
+					<button type="button" class="announceBtn" data-announce="queen" data-player="player2">Queen</button>
+					<button type="button" class="announceBtn" data-announce="winner" data-player="player2">Won Board</button>
+					<button type="button" class="announceBtn" data-announce="whiteSlam" data-player="player2">White Slam</button>
+					<button type="button" class="announceBtn" data-announce="blackSlam" data-player="player2">Black Slam</button>
+				</div>
+
+				<label class="playingToggle" for="activePlayer2">
+					<input type="checkbox" id="activePlayer2" class="activePlayerCheckbox">
+					Playing
+				</label>
 			</div>
 		</div>
 
@@ -381,24 +370,15 @@
 		}
 
 		// ---------------------------------------------------------------
-		// Labels above the inputs. Name/State stay static ("Player 1
-		// Name:"); Set Score/Score dynamically show the typed name plus
-		// a "(Player N)" suffix so they're never ambiguous after a swap.
+		// Card headers show the typed name, so each card is easy to find
+		// at a glance, before and after a swap.
 		// ---------------------------------------------------------------
 		function updateLabels() {
 			const player1Name = $id('player1NameInput').value || 'Player 1';
 			const player2Name = $id('player2NameInput').value || 'Player 2';
 
-			const player1SetScoreLabel = document.querySelector('label[for="player1SetScoreInput"]');
-			const player2SetScoreLabel = document.querySelector('label[for="player2SetScoreInput"]');
-			const player1ScoreLabel = document.querySelector('label[for="player1ScoreInput"]');
-			const player2ScoreLabel = document.querySelector('label[for="player2ScoreInput"]');
-
-			player1SetScoreLabel.textContent = `${player1Name} Set Score (Player 1)`;
-			player2SetScoreLabel.textContent = `${player2Name} Set Score (Player 2)`;
-
-			player1ScoreLabel.textContent = `${player1Name} Score (Player 1)`;
-			player2ScoreLabel.textContent = `${player2Name} Score (Player 2)`;
+			$id('player1Header').textContent = player1Name;
+			$id('player2Header').textContent = player2Name;
 		}
 
 		// ---------------------------------------------------------------
@@ -407,28 +387,15 @@
 		// field or pasted text can never show "NaN" on stream (V3's bug).
 		// ---------------------------------------------------------------
 			function wireNameAndStateInputs() {
-			function updateDropdownOptions() {
-				const p1Name = $id('player1NameInput').value || 'Player 1';
-				const p2Name = $id('player2NameInput').value || 'Player 2';
-
-				const dropdowns = ['#queenPocketedDropdown', '#winnerDropdown', '#whiteSlamDropdown', '#blackSlamDropdown'];
-				dropdowns.forEach((sel) => {
-					document.querySelector(`${sel} option[value="player1"]`).textContent = p1Name;
-					document.querySelector(`${sel} option[value="player2"]`).textContent = p2Name;
-				});
-			}
-
 			$id('player1NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player2NameText' : 'player1NameText';
 				$id(target).textContent = event.target.value;
-				updateDropdownOptions();
 				updateLabels();
 			});
 
 			$id('player2NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player1NameText' : 'player2NameText';
 				$id(target).textContent = event.target.value;
-				updateDropdownOptions();
 				updateLabels();
 			});
 
@@ -550,16 +517,6 @@
 		// Action buttons: queen, winner, slams, swap, new board/match.
 		// ---------------------------------------------------------------
 		function wireQueenButtons() {
-			$id('queenPocketedButton').addEventListener('click', () => {
-				const queenBefore = getQueenState();
-				pushUndo(() => setQueenState(queenBefore));
-
-				const key = $id('queenPocketedDropdown').value;
-				setQueenState(key);
-				const name = getPlayerName(key);
-				showMessage(`${name} pocketed the queen`);
-			});
-
 			$id('clearQueenButton').addEventListener('click', () => {
 				const queenBefore = getQueenState();
 				if (!queenBefore) return;
@@ -568,23 +525,31 @@
 			});
 		}
 
-		function wireWinnerButton() {
-			$id('winnerButton').addEventListener('click', () => {
-				const key = $id('winnerDropdown').value;
-				const name = getPlayerName(key);
-				showMessage(`${name} wins the board!`);
-			});
-		}
+		// One click announces for the player whose card the button is on.
+		function wireAnnounceButtons() {
+			const announce = {
+				queen(key, name) {
+					const queenBefore = getQueenState();
+					pushUndo(() => setQueenState(queenBefore));
+					setQueenState(key);
+					showMessage(`${name} pocketed the queen`);
+				},
+				winner(key, name) {
+					showMessage(`${name} wins the board!`);
+				},
+				whiteSlam(key, name) {
+					showMessage(`White Slam by ${name}`);
+				},
+				blackSlam(key, name) {
+					showMessage(`Black Slam by ${name}`);
+				},
+			};
 
-		function wireSlamButtons() {
-			$id('whiteSlamButton').addEventListener('click', () => {
-				const name = getPlayerName($id('whiteSlamDropdown').value);
-				showMessage(`White Slam by ${name}`);
-			});
-
-			$id('blackSlamButton').addEventListener('click', () => {
-				const name = getPlayerName($id('blackSlamDropdown').value);
-				showMessage(`Black Slam by ${name}`);
+			document.querySelectorAll('.announceBtn').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const key = btn.dataset.player;
+					announce[btn.dataset.announce](key, getPlayerName(key));
+				});
 			});
 		}
 
@@ -725,8 +690,7 @@
 			safe(wireUndoableFocusSnapshots, 'wireUndoableFocusSnapshots');
 			safe(wireSteppers, 'wireSteppers');
 			safe(wireQueenButtons, 'wireQueenButtons');
-			safe(wireWinnerButton, 'wireWinnerButton');
-			safe(wireSlamButtons, 'wireSlamButtons');
+			safe(wireAnnounceButtons, 'wireAnnounceButtons');
 			safe(wireSwapButton, 'wireSwapButton');
 			safe(wireUndoButton, 'wireUndoButton');
 			safe(wireCheckboxes, 'wireCheckboxes');

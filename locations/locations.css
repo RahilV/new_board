@@ -1,4 +1,5 @@
-/* Additions shared by scoreboardNational.html and scoreboardInternational.html.
+/* Additions for scoreboardInternational.html: country dropdown, flags and
+   the control panel layout.
    Loaded after scoreboardV6.css. */
 
 /* ---------- On-stream state / country line ---------- */
@@ -135,4 +136,162 @@
 	font-size: 13px;
 	cursor: default;
 	background: none;
+}
+
+/* ============================================================
+   Control panel: player card | match controls | player card
+   ============================================================ */
+
+#inputSection {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr);
+	align-items: stretch;
+	gap: 16px;
+	padding: 16px;
+}
+
+#inputSection .inputColumn {
+	max-width: none;
+	min-width: 0;
+	gap: 12px;
+}
+
+.inputColumn label {
+	font-size: 13px;
+	color: #c9cbe6;
+}
+
+/* Card header: the typed name, with a small "Player N" tag */
+.playerColumnHeader {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.playerHeaderName {
+	font-size: 18px;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.playerHeaderTag {
+	flex: 0 0 auto;
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.75;
+}
+
+.fieldRow {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
+}
+
+/* Announce buttons, in the player's own colour */
+.announceGrid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.announceBtn {
+	min-width: 0;
+	padding: 12px 6px;
+	font-size: 14px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.announceBtn[data-player="player1"] {
+	background-color: #1f5fa8;
+}
+.announceBtn[data-player="player1"]:hover:not(:disabled) {
+	background-color: #2a72c4;
+}
+
+.announceBtn[data-player="player2"] {
+	background-color: #a83a3a;
+}
+.announceBtn[data-player="player2"]:hover:not(:disabled) {
+	background-color: #c44a4a;
+}
+
+/* "Playing" toggle: the highlight checkbox, styled as a full-width pill */
+.inputColumn .playingToggle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 9px 12px;
+	border-radius: 8px;
+	border: 1px dashed rgba(255, 255, 255, 0.25);
+	color: #c9cbe6;
+	font-size: 14px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.playingToggle input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: #e53935;
+	cursor: pointer;
+}
+
+.inputColumn .playingToggle:has(input:checked) {
+	background-color: rgba(229, 57, 53, 0.18);
+	border: 1px solid #e53935;
+	color: #ffffff;
+}
+
+/* Middle column: board and shared match controls */
+.centreColumn > button {
+	width: 100%;
+	margin: 0;
+}
+
+#currentBoardInput {
+	text-align: center;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.centreColumn .checkboxContainer {
+	gap: 8px;
+	font-size: 13px;
+	color: #c9cbe6;
+	cursor: pointer;
+}
+
+.centreColumn .checkboxContainer input[type="checkbox"] {
+	width: 16px;
+	height: 16px;
+	accent-color: #6a4ff0;
+}
+
+#shortcutLegend {
+	margin-top: auto;
+	text-align: center;
+}
+
+/* V6's "#matchControlsColumn button { width: 100% }" would stretch the board
+   stepper's - and + buttons too, pushing + into the next card. */
+#matchControlsColumn .stepBtn {
+	width: 36px;
+	margin: 0;
 }
