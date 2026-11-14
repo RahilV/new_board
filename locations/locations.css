@@ -295,3 +295,258 @@
 	width: 36px;
 	margin: 0;
 }
+
+/* ============================================================
+   Round country flags at both ends of the scoreboard
+   ============================================================ */
+
+/* Measured from the board image: the coloured bars run from y 148 to 242
+   (centre 195) and curve up at the outer ends (x 163 and 1754). The 72px badge
+   is centred vertically and set in from the curve, with even space all round. */
+.cornerFlag {
+	position: fixed;
+	top: 159px;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #ffffff;
+	box-shadow:
+		0 0 0 2px rgba(255, 255, 255, 0.95),
+		0 0 0 3px rgba(0, 0, 0, 0.12),
+		0 3px 8px rgba(0, 0, 0, 0.3);
+	z-index: 1;
+}
+
+.cornerFlag[hidden] {
+	display: none;
+}
+
+/* A 4:3 flag cropped to a circle, centred. */
+.cornerFlag img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* Gentle depth: a soft highlight at the top and shading at the rim, so the
+   flag reads as a badge rather than a flat sticker. */
+.cornerFlag::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+		inset 0 -5px 10px rgba(0, 0, 0, 0.18);
+	pointer-events: none;
+}
+
+#player1CornerFlag {
+	left: 192px;
+}
+
+#player2CornerFlag {
+	right: 194px;
+}
+
+/* Names and countries move towards the centre to make room for the flags. */
+#player1NameBox,
+#player1StateName {
+	left: 278px !important;
+	width: 236px !important;
+}
+
+#player2NameBox,
+#player2StateName {
+	right: 278px !important;
+	width: 236px !important;
+}
+
+/* Player names stay on one line; fitLocationText() shrinks long ones, and
+   anything still too long ends in "...". */
+#player1NameBox .playerNameContainer,
+#player2NameBox .playerNameContainer {
+	width: 100%;
+}
+
+#player1NameText,
+#player2NameText {
+	display: block;
+	flex: 0 1 auto;
+	min-width: 0;
+	height: auto;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* ============================================================
+   Corner flag style trials (class on <body>)
+   ============================================================ */
+
+/* 1. Big: a larger circle, taller than the bar so it breaks out above and
+      below, with a plain thin border and no gloss. */
+.flagStyle-big .cornerFlag {
+	top: 139px;
+	width: 112px;
+	height: 112px;
+	box-shadow:
+		0 0 0 2px rgba(255, 255, 255, 0.9),
+		0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.flagStyle-big .cornerFlag::after {
+	display: none;
+}
+
+.flagStyle-big #player1CornerFlag {
+	left: 124px;
+}
+
+.flagStyle-big #player2CornerFlag {
+	right: 126px;
+}
+
+.flagStyle-big #player1NameBox,
+.flagStyle-big #player1StateName {
+	left: 272px !important;
+	width: 244px !important;
+}
+
+.flagStyle-big #player2NameBox,
+.flagStyle-big #player2StateName {
+	right: 272px !important;
+	width: 244px !important;
+}
+
+/* The PLAYING tags move outward so the big flags don't cover them, and line
+   up with the flag's centre (y 195). */
+.flagStyle-big #player1playing {
+	left: 8px;
+	top: 177px;
+}
+
+.flagStyle-big #player2playing {
+	right: 8px;
+	top: 177px;
+}
+
+/* Room for the text shadow (2px 2px 5px) inside the clipped box, so long-text
+   trimming doesn't slice the shadow off. The negative margin keeps the text
+   exactly where it was. */
+#player1NameText,
+#player2NameText,
+#player1StateText,
+#player2StateText {
+	padding: 10px;
+	margin: -10px;
+}
+
+/* ============================================================
+   PLAYING indicator: a white ring around the player's flag with a small
+   "PLAYING" label tucked under it, in white. The same #player1playing / #player2playing
+   elements are restyled, so the existing show/hide logic is unchanged.
+   White sits cleanly on both bar colours (cyan and violet).
+   Flags: left x 124-236, right x 1682-1794, both y 139-251.
+   ============================================================ */
+
+body.playing-combined #player1playing,
+body.playing-combined #player2playing {
+	left: auto;
+	right: auto;
+	top: 132px;
+	width: 126px;
+	height: 126px;
+	padding: 0;
+	box-sizing: border-box;
+	border: 2.5px solid rgba(255, 255, 255, 0.95);
+	border-radius: 50%;
+	background: transparent;
+	font-size: 0;
+	color: transparent;
+	box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+	z-index: 2;
+	animation: playingRingIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+body.playing-combined #player1playing {
+	left: 117px;
+}
+
+body.playing-combined #player2playing {
+	right: 119px;
+}
+
+/* A soft ripple spreading out from the ring, like a "live" signal. */
+body.playing-combined #player1playing::after,
+body.playing-combined #player2playing::after {
+	content: "";
+	position: absolute;
+	inset: -2.5px;
+	border: 2px solid rgba(255, 255, 255, 0.9);
+	border-radius: 50%;
+	animation: playingRipple 2.2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+/* The label, overlapping the bottom of the ring. The dot is drawn into its
+   background so the label stays a single piece. */
+body.playing-combined #player1playing::before,
+body.playing-combined #player2playing::before {
+	content: "PLAYING";
+	position: absolute;
+	left: 50%;
+	top: 104px;
+	padding: 3px 10px 3px 20px;
+	border: 1px solid rgba(26, 26, 46, 0.12);
+	border-radius: 999px;
+	background:
+		radial-gradient(circle at 10px 50%, #e53935 0, #e53935 3px, rgba(229, 57, 53, 0) 3.5px),
+		linear-gradient(180deg, #ffffff 0%, #e6eaf2 100%);
+	color: #1a1a2e;
+	font-family: 'Poppins', sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1.6px;
+	line-height: 1.3;
+	white-space: nowrap;
+	text-shadow: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+	transform: translateX(-50%);
+	animation: playingLabelIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes playingRingIn {
+	from {
+		opacity: 0;
+		transform: scale(0.92);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes playingRipple {
+	0% {
+		opacity: 0.7;
+		transform: scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(1.22);
+	}
+}
+
+@keyframes playingLabelIn {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
+	}
+}

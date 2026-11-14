@@ -1,0 +1,75 @@
+/* Announcement banner animations, driven by announcements.js. Shared by
+   scoreboardV7.html and scoreboardInternational.html, and loaded after each
+   page's own stylesheet. The banner keeps its usual colours for every type. */
+
+/* The timing is all in announcements.js, so the old CSS fade is switched off. */
+#queenPocketedMessage {
+	transition: none;
+	transform: translateX(-50%);
+}
+
+#queenPocketedMessage.show {
+	transform: translateX(-50%);
+}
+
+/* inline-block so the text can be animated on its own. */
+#queenPocketedText {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+/* ---------- Queen ---------- */
+
+/* The emblem: a fine ring, the red queen coin, and a line-art crown. */
+.queenEmblem {
+	display: inline-block;
+	width: 1.55em;
+	height: 1.55em;
+	margin-right: 0.5em;
+	vertical-align: middle;
+	overflow: visible;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.queenEmblem .qRing {
+	fill: none;
+	stroke: rgba(255, 255, 255, 0.9);
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+	transform: rotate(-90deg);
+	transform-origin: 24px 24px;
+}
+
+.queenEmblem .qDisc {
+	fill: url(#queenDiscGradient);
+	transform-origin: 24px 24px;
+}
+
+.queenEmblem .qCrown {
+	fill: none;
+	stroke: #ffe9b0;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+}
+
+/* Fine rules either side of the text, fading out towards the banner's ends. */
+.announceRule {
+	display: inline-block;
+	width: 110px;
+	height: 1px;
+	margin: 0 0.7em;
+	vertical-align: middle;
+}
+
+.announceRule.left {
+	background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.8));
+	transform-origin: right center;
+}
+
+.announceRule.right {
+	background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+	transform-origin: left center;
+}

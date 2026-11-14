@@ -20,6 +20,11 @@ function locationFlagUrl(code) {
 	return `locations/flags/${code}.svg`;
 }
 
+// Square versions, designed for round crops (the scoreboard's corner badges).
+function locationRoundFlagUrl(code) {
+	return `locations/flags-1x1/${code}.svg`;
+}
+
 function attachLocationPicker(input, options) {
 	const showsFlags = options.some((option) => option.code);
 

@@ -29,8 +29,11 @@
 		<!-- Same styling as Scoreboard V6, plus the state/country additions -->
 		<link rel="stylesheet" type="text/css" href="scoreboardV6.css"></link>
 		<link rel="stylesheet" type="text/css" href="locations/locations.css"></link>
+		<link rel="stylesheet" type="text/css" href="announcements.css"></link>
+		<script type="text/javascript" src="announcements.js"></script>
 	</head>
-	<body>
+	<!-- Corner flag style being trialled: flagStyle-big, flagStyle-blend or flagStyle-flat -->
+	<body class="flagStyle-big playing-combined">
 		<div class="scoreBoard">
 			<!-- Div to display the message -->
 			<div id="queenPocketedMessage" class="contentBox">
@@ -45,6 +48,11 @@
 			
 			<!-- Left white box - Player 1 Playing indicator -->
 			<div id="player1playing" hidden>PLAYING</div>
+
+			<!-- Round country flag at the left end of the scoreboard -->
+			<div class="cornerFlag" id="player1CornerFlag" hidden>
+				<img id="player1Flag" alt="">
+			</div>
 			
 			<!-- Player 1 Name - Left purple section -->
 			<div class="contentBox" id="player1NameBox">
@@ -57,7 +65,6 @@
 			<!-- Player 1 State - Left purple section -->
 			<div class="contentBox" id="player1StateName">
 				<span class="stateRow">
-					<img id="player1Flag" class="countryFlag" alt="" hidden>
 					<span class="player1StateText" id="player1StateText"></span>
 				</span>
 			</div>
@@ -98,13 +105,17 @@
 			<!-- Player 2 State - Right pink section -->
 			<div class="contentBox" id="player2StateName">
 				<span class="stateRow">
-					<img id="player2Flag" class="countryFlag" alt="" hidden>
 					<span class="player2StateText" id="player2StateText"></span>
 				</span>
 			</div>
 
 			<!-- Right white box - Player 2 Playing indicator -->
 			<div id="player2playing" hidden>PLAYING</div>
+
+			<!-- Round country flag at the right end of the scoreboard -->
+			<div class="cornerFlag" id="player2CornerFlag" hidden>
+				<img id="player2Flag" alt="">
+			</div>
 		</div>
 		
 		<!-- Control panel laid out like the scoreboard: each player's card holds
@@ -357,16 +368,11 @@
 		// ---------------------------------------------------------------
 		// On-stream announcement banner
 		// ---------------------------------------------------------------
-		function showMessage(message) {
-			const messageBox = $id('queenPocketedMessage');
-			const messageText = $id('queenPocketedText');
-			if (!messageBox || !messageText) return;
-			messageText.textContent = message;
-			messageBox.classList.add('show');
-			if (messageBox.timeout) clearTimeout(messageBox.timeout);
-			messageBox.timeout = setTimeout(() => {
-				messageBox.classList.remove('show');
-			}, 3000);
+		// type: queen, winner, whiteSlam or blackSlam (see announcements.js).
+		// key: the player it is about; the animation starts from their side.
+		function showMessage(message, type, key) {
+			const side = mapKeyThroughSwap(key) === 'player2' ? 'right' : 'left';
+			playAnnouncement(type, message, side);
 		}
 
 		// ---------------------------------------------------------------
@@ -390,12 +396,16 @@
 			$id('player1NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player2NameText' : 'player1NameText';
 				$id(target).textContent = event.target.value;
+				// Long names shrink to stay on one line beside the flag.
+				fitLocationText($id(target), 26, 15);
 				updateLabels();
 			});
 
 			$id('player2NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player1NameText' : 'player2NameText';
 				$id(target).textContent = event.target.value;
+				// Long names shrink to stay on one line beside the flag.
+				fitLocationText($id(target), 26, 15);
 				updateLabels();
 			});
 
@@ -408,15 +418,16 @@
 			});
 		}
 
-		// side is the on-screen box ('player1' is always the left one). Typed names
-		// that don't match a listed country show as text with no flag.
+		// side is the on-screen box ('player1' is always the left one). The flag sits
+		// in the round badge at that end of the scoreboard. Typed names that don't
+		// match a listed country show as text with no flag.
 		function showCountry(side, value) {
 			const text = $id(`${side}StateText`);
 			const flag = $id(`${side}Flag`);
 			const country = findLocationOption(COUNTRIES, value);
 			text.textContent = value;
-			flag.hidden = !country;
-			if (country) flag.src = locationFlagUrl(country.code);
+			$id(`${side}CornerFlag`).hidden = !country;
+			if (country) flag.src = locationRoundFlagUrl(country.code);
 			fitLocationText(text);
 		}
 
@@ -532,16 +543,16 @@
 					const queenBefore = getQueenState();
 					pushUndo(() => setQueenState(queenBefore));
 					setQueenState(key);
-					showMessage(`${name} pocketed the queen`);
+					showMessage(`${name} pocketed the queen`, 'queen', key);
 				},
 				winner(key, name) {
-					showMessage(`${name} wins the board!`);
+					showMessage(`${name} wins the board!`, 'winner', key);
 				},
 				whiteSlam(key, name) {
-					showMessage(`White Slam by ${name}`);
+					showMessage(`White Slam by ${name}`, 'whiteSlam', key);
 				},
 				blackSlam(key, name) {
-					showMessage(`Black Slam by ${name}`);
+					showMessage(`Black Slam by ${name}`, 'blackSlam', key);
 				},
 			};
 

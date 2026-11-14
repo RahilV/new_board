@@ -25,6 +25,8 @@
 		
 		<!-- Scoreboard V7 Custom Styles -->
 		<link rel="stylesheet" type="text/css" href="scoreboardV7.css"></link>
+		<link rel="stylesheet" type="text/css" href="announcements.css"></link>
+		<script type="text/javascript" src="announcements.js"></script>
 	</head>
 	<body>
 		<div class="scoreBoard">
@@ -347,16 +349,11 @@
 		// ---------------------------------------------------------------
 		// On-stream announcement banner
 		// ---------------------------------------------------------------
-		function showMessage(message) {
-			const messageBox = $id('queenPocketedMessage');
-			const messageText = $id('queenPocketedText');
-			if (!messageBox || !messageText) return;
-			messageText.textContent = message;
-			messageBox.classList.add('show');
-			if (messageBox.timeout) clearTimeout(messageBox.timeout);
-			messageBox.timeout = setTimeout(() => {
-				messageBox.classList.remove('show');
-			}, 3000);
+		// type: queen, winner, whiteSlam or blackSlam (see announcements.js).
+		// key: the player it is about; the animation starts from their side.
+		function showMessage(message, type, key) {
+			const side = mapKeyThroughSwap(key) === 'player2' ? 'right' : 'left';
+			playAnnouncement(type, message, side);
 		}
 
 		// ---------------------------------------------------------------
@@ -507,16 +504,16 @@
 					const queenBefore = getQueenState();
 					pushUndo(() => setQueenState(queenBefore));
 					setQueenState(key);
-					showMessage(`${name} pocketed the queen`);
+					showMessage(`${name} pocketed the queen`, 'queen', key);
 				},
 				winner(key, name) {
-					showMessage(`${name} wins the board!`);
+					showMessage(`${name} wins the board!`, 'winner', key);
 				},
 				whiteSlam(key, name) {
-					showMessage(`White Slam by ${name}`);
+					showMessage(`White Slam by ${name}`, 'whiteSlam', key);
 				},
 				blackSlam(key, name) {
-					showMessage(`Black Slam by ${name}`);
+					showMessage(`Black Slam by ${name}`, 'blackSlam', key);
 				},
 			};
 
