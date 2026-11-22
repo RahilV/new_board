@@ -1,0 +1,452 @@
+/* International scoreboard V2: the new animated board, at the top of the screen.
+   Loaded after the International page's other stylesheets.
+
+   Inside #v2Stage, back to front (all in the designer's 1920x1080 comp
+   coordinates, where the board sits at the bottom of the frame):
+     1. #v2PlateLayer   the announcement plate: its Lottie fill with the plate's
+                        PNG frame on top, and the announcement text. Hidden
+                        behind the board until an announcement, then it slides
+                        up from behind the board.
+     2. #v2Panels       the animated name-panel fills (Lottie)
+     3. #v2EndTabs     the chrome end tabs that hold the flags, cut from the
+                        designer's video (the PNG frame doesn't include them)
+     4. #v2BoardFrame   the designer's PNG frame (chrome, red boxes, BOARD box),
+                        made transparent around the board and over the panels
+                        so the animation behind shows through
+   The whole stage is moved up 760px so the board sits at the top of the screen
+   (about y 30-264). Text, numbers and flags outside the stage use screen
+   coordinates (comp y minus 760). */
+
+body.boardV2 #newScoreboardBackground {
+	display: none;
+}
+
+#v2Stage {
+	position: fixed;
+	top: -760px;
+	left: 0;
+	width: 1920px;
+	height: 1080px;
+	z-index: -2;
+	pointer-events: none;
+}
+
+#v2PlateLayer,
+#v2PlateFrame,
+#v2EndTabs,
+#v2BoardFrame,
+#v2Panels,
+#v2TopPlate {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1920px;
+	height: 1080px;
+}
+
+/* ---------- Announcement plate: slides up from behind the board ---------- */
+
+/* Lowered 96px, the plate (y 30-119 on screen) sits entirely behind the
+   board's centre section. It fades out only once it is fully tucked away. */
+#v2PlateLayer {
+	transform: translateY(96px);
+	opacity: 0;
+	transition:
+		transform 0.5s cubic-bezier(0.5, 0, 0.75, 0),
+		opacity 0.12s linear 0.42s;
+}
+
+#v2PlateLayer.raised {
+	transform: translateY(0);
+	opacity: 1;
+	transition:
+		transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1),
+		opacity 0.08s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#v2PlateLayer,
+	#v2PlateLayer.raised {
+		transition: opacity 0.2s linear;
+	}
+}
+
+/* The announcement text, inside the plate (moved there by the page script). */
+body.boardV2 #queenPocketedMessage {
+	position: absolute;
+	top: 800px;
+	left: 960px;
+	width: 640px;
+	height: 68px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	color: #ffffff;
+	font-family: 'Roboto Condensed', 'Roboto', sans-serif;
+	font-size: 30px;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: visible;
+}
+
+body.boardV2 #queenPocketedText {
+	font-family: 'Roboto Condensed', 'Roboto', sans-serif;
+	font-weight: 700;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	text-shadow: 0 2px 6px rgba(0, 10, 40, 0.7);
+}
+
+body.boardV2 .announceRule {
+	width: 40px;
+	margin: 0 0.5em;
+}
+
+/* The video already shows SETS, SCORE and BOARD. */
+body.boardV2 #player1SetBox::before,
+body.boardV2 #player2SetBox::before,
+body.boardV2 #player1ScoreBox::before,
+body.boardV2 #player2ScoreBox::before,
+body.boardV2 #boardNumberBox::before {
+	display: none;
+}
+
+/* ---------- Names and countries (blue panels, y 143-243) ---------- */
+
+body.boardV2 {
+	--country-size: 17;
+}
+
+body.boardV2 #player1NameBox,
+body.boardV2 #player2NameBox {
+	top: 148px !important;
+	width: 360px !important;
+	height: 46px;
+	text-align: center !important;
+}
+
+body.boardV2 #player1NameBox {
+	left: 230px !important;
+}
+
+body.boardV2 #player2NameBox {
+	right: 230px !important;
+}
+
+body.boardV2 #player1NameText,
+body.boardV2 #player2NameText {
+	font-family: 'Roboto Condensed', 'Roboto', sans-serif !important;
+	font-size: 34px !important;
+	font-weight: 700 !important;
+	letter-spacing: 1.5px;
+	text-shadow: 0 2px 6px rgba(0, 10, 40, 0.65) !important;
+}
+
+/* The country: smaller, spaced out and soft steel blue, between fine rules. */
+body.boardV2 #player1StateName,
+body.boardV2 #player2StateName {
+	top: 194px !important;
+	width: 360px !important;
+	height: 28px;
+	text-align: center !important;
+}
+
+body.boardV2 #player1StateName {
+	left: 230px !important;
+}
+
+body.boardV2 #player2StateName {
+	right: 230px !important;
+}
+
+body.boardV2 #player1StateText,
+body.boardV2 #player2StateText {
+	font-family: 'Roboto Condensed', 'Roboto', sans-serif !important;
+	font-weight: 600 !important;
+	letter-spacing: 5px;
+	color: #c9d6ff !important;
+	text-shadow: 0 1px 3px rgba(0, 10, 40, 0.6) !important;
+}
+
+/* Both sides read the same way. (locations.css reverses the right side's row
+   for the old inline flag, which flipped the fine rules here.) */
+body.boardV2 #player1StateName .stateRow,
+body.boardV2 #player2StateName .stateRow {
+	flex-direction: row;
+	gap: 12px;
+}
+
+/* The rules shrink for long country names. */
+body.boardV2 #player1StateName .stateRow::before,
+body.boardV2 #player1StateName .stateRow::after,
+body.boardV2 #player2StateName .stateRow::before,
+body.boardV2 #player2StateName .stateRow::after {
+	content: "";
+	flex: 0 1 34px;
+	min-width: 8px;
+	height: 1px;
+	background: linear-gradient(90deg, rgba(220, 228, 255, 0), rgba(220, 228, 255, 0.8));
+}
+
+body.boardV2 #player1StateName .stateRow::after,
+body.boardV2 #player2StateName .stateRow::after {
+	background: linear-gradient(90deg, rgba(220, 228, 255, 0.8), rgba(220, 228, 255, 0));
+}
+
+/* ---------- Sets and scores (red boxes) ---------- */
+
+body.boardV2 #player1SetBox,
+body.boardV2 #player1ScoreBox,
+body.boardV2 #player2ScoreBox,
+body.boardV2 #player2SetBox {
+	top: 185px !important;
+	width: 120px !important;
+	height: 50px !important;
+	line-height: 50px !important;
+}
+
+body.boardV2 #player1SetBox {
+	left: 625px !important;
+}
+
+body.boardV2 #player1ScoreBox {
+	left: 752px !important;
+}
+
+body.boardV2 #player2ScoreBox {
+	right: 757px !important;
+}
+
+body.boardV2 #player2SetBox {
+	right: 628px !important;
+}
+
+body.boardV2 #player1SetBoxText,
+body.boardV2 #player2SetBoxText,
+body.boardV2 #player1ScoreText,
+body.boardV2 #player2ScoreText {
+	font-family: 'Roboto', sans-serif !important;
+	font-weight: 700 !important;
+	font-size: 38px !important;
+}
+
+/* ---------- Board number (white box) ---------- */
+
+body.boardV2 #boardNumberBox {
+	top: 172px !important;
+	width: 130px !important;
+	height: 66px !important;
+	line-height: 66px !important;
+}
+
+body.boardV2 #currentBoardText {
+	font-family: 'Roboto', sans-serif !important;
+	font-weight: 700 !important;
+	font-size: 46px !important;
+	color: #1a1a2e !important;
+	text-shadow: none !important;
+}
+
+/* ---------- Flags (filling the end tabs' inner window) ---------- */
+
+/* Measured from the video: each tab's dark inner window is about 100x50,
+   at x 99-200 (left) and 1719-1820 (right), y 166-216. The outer end is fully
+   rounded; the inner end runs under the panel's chrome. */
+body.boardV2 .cornerFlag {
+	top: 166px;
+	width: 101px;
+	height: 50px;
+	background: #0b1d4a;
+	box-shadow: none;
+}
+
+body.boardV2 #player1CornerFlag {
+	left: 97px;
+	right: auto;
+	width: 105px;
+	border-radius: 25px 4px 4px 25px;
+}
+
+body.boardV2 #player2CornerFlag {
+	left: 1719px;
+	right: auto;
+	border-radius: 4px 25px 25px 4px;
+}
+
+/* Glass over the flag: shading at the rim, a soft sheen across the top, and
+   a light glint that passes over now and then. */
+body.boardV2 .cornerFlag::after {
+	display: block;
+	border-radius: inherit;
+	background:
+		linear-gradient(105deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 60%),
+		linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%);
+	background-size: 300% 100%, 100% 100%;
+	background-repeat: no-repeat;
+	background-position: 150% 0, 0 0;
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+		inset 0 3px 6px rgba(0, 0, 0, 0.4),
+		inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+	animation: v2FlagGlint 8s ease-in-out infinite;
+}
+
+body.boardV2 #player2CornerFlag::after {
+	animation-delay: 4s;
+}
+
+@keyframes v2FlagGlint {
+	0%, 70% {
+		background-position: 150% 0, 0 0;
+	}
+	85%, 100% {
+		background-position: -50% 0, 0 0;
+	}
+}
+
+/* A soft fade when the flag changes. */
+body.boardV2 .cornerFlag.flagIn img {
+	animation: v2FlagIn 0.5s ease-out;
+}
+
+@keyframes v2FlagIn {
+	from {
+		opacity: 0;
+		transform: scale(1.08);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.boardV2 .cornerFlag::after {
+		animation: none;
+	}
+}
+
+/* ---------- PLAYING: a chrome pill on the player's panel ---------- */
+
+/* Made from the board's own materials: a silver chrome rim like the frame,
+   around a dark navy glass face, with white lettering and a small red live
+   light. It sits on the top edge of the playing player's panel (chrome top at
+   y 143), centred over the name (x 410 and 1510), and rises into place when
+   switched on. */
+body.boardV2 #player1playing,
+body.boardV2 #player2playing {
+	position: fixed;
+	top: 118px;
+	right: auto;
+	width: 124px;
+	height: 28px;
+	padding: 0;
+	box-sizing: border-box;
+	border: none;
+	border-radius: 999px;
+	/* The chrome rim; the glass face sits inset on ::before. */
+	background: linear-gradient(180deg, #ffffff 0%, #d9dee8 30%, #8d96a8 55%, #e9edf3 80%, #9aa3b4 100%);
+	box-shadow:
+		0 3px 6px rgba(0, 0, 0, 0.45),
+		0 0 10px rgba(120, 170, 255, 0.35);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	color: #ffffff;
+	font-family: 'Roboto', sans-serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 2px;
+	line-height: 1;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+	transform: translateX(-50%);
+	z-index: 2;
+	animation: v2PillRise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* display: flex above would otherwise override the hidden attribute. */
+body.boardV2 #player1playing[hidden],
+body.boardV2 #player2playing[hidden] {
+	display: none;
+}
+
+body.boardV2 #player1playing {
+	left: 410px;
+}
+
+body.boardV2 #player2playing {
+	left: 1510px;
+}
+
+/* The navy glass face, with a soft reflection across its top half. */
+body.boardV2 #player1playing::before,
+body.boardV2 #player2playing::before {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	z-index: -1;
+	border-radius: 999px;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0) 52%),
+		linear-gradient(180deg, #1f4fc4 0%, #0f2a78 55%, #081a4d 100%);
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* The red live light before the word. */
+body.boardV2 #player1playing::after,
+body.boardV2 #player2playing::after {
+	content: "";
+	order: -1;
+	width: 7px;
+	height: 7px;
+	margin-left: -4px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #ffc2bc 0%, #ff3b30 50%, #b0060a 100%);
+	box-shadow: 0 0 6px rgba(255, 59, 48, 0.9);
+	animation: v2PillLight 1.6s ease-in-out infinite;
+}
+
+@keyframes v2PillRise {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
+	}
+}
+
+@keyframes v2PillLight {
+	0%, 100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.boardV2 #player1playing,
+	body.boardV2 #player2playing,
+	body.boardV2 #player1playing::after,
+	body.boardV2 #player2playing::after {
+		animation: none;
+	}
+}
+
+/* ---------- Queen icon: the crowned queen coin, as in the announcement ---------- */
+
+/* The scoreboard shows the same crowned coin as the queen announcement. */
+body.boardV2 .queenIcon {
+	content: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2048%2048'%3E%3Cdefs%3E%3CradialGradient%20id%3D'g'%20cx%3D'38%25'%20cy%3D'32%25'%20r%3D'75%25'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ef5350'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23b71c1c'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D'24'%20cy%3D'24'%20r%3D'21'%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-opacity%3D'0.92'%20stroke-width%3D'2.4'%2F%3E%3Ccircle%20cx%3D'24'%20cy%3D'24'%20r%3D'16'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M15.5%2029.5L17%2019.5L21%2024.5L24%2016.5L27%2024.5L31%2019.5L32.5%2029.5Z'%20fill%3D'none'%20stroke%3D'%23ffe9b0'%20stroke-width%3D'2'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E");
+	width: 28px;
+	height: 28px;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
