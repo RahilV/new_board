@@ -1,6 +1,6 @@
 /* Announcement banner animations, driven by announcements.js. Shared by
-   scoreboardV7.html and scoreboardInternational.html, and loaded after each
-   page's own stylesheet. The banner keeps its usual colours for every type. */
+   scoreboardV7.html, scoreboardInternational.html and
+   scoreboardInternationalV2.html, and loaded after each page's own stylesheet. */
 
 /* The timing is all in announcements.js, so the old CSS fade is switched off. */
 #queenPocketedMessage {
@@ -18,9 +18,10 @@
 	vertical-align: middle;
 }
 
-/* ---------- Queen ---------- */
+/* ---------- Emblem (every announcement type) ---------- */
 
-/* The emblem: a fine ring, the red queen coin, and a line-art crown. */
+/* A fine ring, the coin, and a line-art symbol. The coin's colours and the
+   symbol's colour are set per type in announcements.js. */
 .queenEmblem {
 	display: inline-block;
 	width: 1.55em;
@@ -42,13 +43,11 @@
 }
 
 .queenEmblem .qDisc {
-	fill: url(#queenDiscGradient);
 	transform-origin: 24px 24px;
 }
 
 .queenEmblem .qCrown {
 	fill: none;
-	stroke: #ffe9b0;
 	stroke-width: 1.6;
 	stroke-linejoin: round;
 	stroke-linecap: round;
@@ -72,4 +71,45 @@
 .announceRule.right {
 	background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
 	transform-origin: left center;
+}
+
+/* ---------- Won Board: party poppers ---------- */
+
+/* A full-screen layer above the scoreboard, so the confetti shows over it. */
+.confettiLayer {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.confettiLayer i {
+	position: absolute;
+	display: block;
+}
+
+.popFlash {
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0%, rgba(255, 213, 79, 0.55) 40%, rgba(255, 213, 79, 0) 70%);
+}
+
+.confetti.piece {
+	width: 7px;
+	height: 13px;
+	border-radius: 1px;
+}
+
+.confetti.dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+}
+
+.confetti.streamer {
+	width: 3px;
+	height: 24px;
+	border-radius: 2px;
 }
