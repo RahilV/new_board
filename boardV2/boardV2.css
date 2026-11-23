@@ -1,21 +1,16 @@
-/* International scoreboard V2: the new animated board, at the top of the screen.
-   Loaded after the International page's other stylesheets.
+/* International scoreboard V2, at the top of the screen. Loaded after the
+   International page's other stylesheets.
 
-   Inside #v2Stage, back to front (all in the designer's 1920x1080 comp
-   coordinates, where the board sits at the bottom of the frame):
-     1. #v2PlateLayer   the announcement plate: its Lottie fill with the plate's
-                        PNG frame on top, and the announcement text. Hidden
-                        behind the board until an announcement, then it slides
-                        up from behind the board.
-     2. #v2Panels       the animated name-panel fills (Lottie)
-     3. #v2EndTabs     the chrome end tabs that hold the flags, cut from the
-                        designer's video (the PNG frame doesn't include them)
-     4. #v2BoardFrame   the designer's PNG frame (chrome, red boxes, BOARD box),
-                        made transparent around the board and over the panels
-                        so the animation behind shows through
-   The whole stage is moved up 760px so the board sits at the top of the screen
-   (about y 30-264). Text, numbers and flags outside the stage use screen
-   coordinates (comp y minus 760). */
+   The board is the designer's video (boardV2/board.mp4, delivered as "Bottom Option 3.mp4"), keyed in
+   the page (#v2Board, filter v2ChromaKey). The designer's stills (originals in designs/2026-11-23-board-stills/)
+   are in the designer's 1920x1080 comp coordinates, where the board sits at the
+   bottom of the frame:
+     #v2Plate     the announcement plate (Top.png), inside #v2PlateLayer
+     .flagRing    the chrome ring (Single Ring.png, cropped), at both ends,
+                  above the round flags
+   Everything is moved up 760px so the board sits at the top of the screen
+   (about y 30-264). Text, numbers and flags use screen coordinates (comp y
+   minus 760). */
 
 body.boardV2 #newScoreboardBackground {
 	display: none;
@@ -32,11 +27,8 @@ body.boardV2 #newScoreboardBackground {
 }
 
 #v2PlateLayer,
-#v2PlateFrame,
-#v2EndTabs,
-#v2BoardFrame,
-#v2Panels,
-#v2TopPlate {
+#v2Plate,
+#v2Board {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -44,27 +36,80 @@ body.boardV2 #newScoreboardBackground {
 	height: 1080px;
 }
 
+/* The ring sits above the flag (z-index 1), so each flag looks set inside.
+   Like the International board, each flag overlaps the outer end of its name
+   panel. The designer's ring (cropped to 115x157, ring 106px across centred at
+   56.5, 98.5; a faint glow sits above it) is scaled to 130px across and
+   centred on the flags at x 207 and 1713, y 195. */
+.flagRing {
+	position: fixed;
+	top: 74.2px;
+	width: 141px;
+	height: 192.5px;
+	z-index: 2;
+	pointer-events: none;
+}
+
+#player1Ring {
+	left: 137.7px;
+}
+
+#player2Ring {
+	left: 1643.7px;
+}
+
 /* ---------- Announcement plate: slides up from behind the board ---------- */
 
-/* Lowered 96px, the plate (y 30-119 on screen) sits entirely behind the
-   board's centre section. It fades out only once it is fully tucked away. */
+/* The plate layer is cut off at the board's top edge (the centre section's
+   chrome top, comp y 881), and the plate and its message slide up through that
+   edge, so they rise from behind the board. Lowered 96px, the plate (comp y
+   790-878) sits entirely below the cut. The cut also keeps it right if the
+   board is ever an OBS video under the page instead of the keyed video here. */
 #v2PlateLayer {
-	transform: translateY(96px);
+	clip-path: inset(0 0 199px 0);
 	opacity: 0;
-	transition:
-		transform 0.5s cubic-bezier(0.5, 0, 0.75, 0),
-		opacity 0.12s linear 0.42s;
+	transition: opacity 0.1s linear 0.45s;
 }
 
 #v2PlateLayer.raised {
-	transform: translateY(0);
 	opacity: 1;
-	transition:
-		transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1),
-		opacity 0.08s linear;
+	transition: opacity 0.05s linear;
+}
+
+#v2PlateLayer > * {
+	transform: translateY(96px);
+	transition: transform 0.5s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+/* The message box already uses its transform for centring (announcements.js
+   animates it too), so it moves with 'translate' instead. */
+#v2PlateLayer > #queenPocketedMessage {
+	transform: translateX(-50%);
+	translate: 0 96px;
+	transition: translate 0.5s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+#v2PlateLayer.raised > * {
+	transform: translateY(0);
+	transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#v2PlateLayer.raised > #queenPocketedMessage {
+	transform: translateX(-50%);
+	translate: 0 0;
+	transition: translate 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+	#v2PlateLayer > *,
+	#v2PlateLayer > #queenPocketedMessage,
+	#v2PlateLayer.raised > *,
+	#v2PlateLayer.raised > #queenPocketedMessage {
+		transform: none;
+		translate: none;
+		transition: none;
+	}
+
 	#v2PlateLayer,
 	#v2PlateLayer.raised {
 		transition: opacity 0.2s linear;
@@ -74,8 +119,10 @@ body.boardV2 #newScoreboardBackground {
 /* The announcement text, inside the plate (moved there by the page script). */
 body.boardV2 #queenPocketedMessage {
 	position: absolute;
-	top: 800px;
-	left: 960px;
+	/* Centred on the plate's blue face (comp y 795-866), not the whole image:
+	   the chrome is thicker along the bottom. */
+	top: 796px;
+	left: 957px; /* the plate artwork's centre (Top.png spans x 610-1304) */
 	width: 640px;
 	height: 68px;
 	padding: 0;
@@ -107,7 +154,15 @@ body.boardV2 .announceRule {
 	margin: 0 0.5em;
 }
 
-/* The video already shows SETS, SCORE and BOARD. */
+/* The emblem sits only on the left of the text, which pushed the text itself
+   right of centre. The right rule gets extra space equal to the emblem and
+   its gap (1.55em + 0.5em, see announcements.css), so the text is centred on
+   the plate with the emblem and rules balanced around it. */
+body.boardV2 .announceRule.right {
+	margin-left: calc(0.5em + 2.05em);
+}
+
+/* The board image already shows SETS, SCORE and BOARD. */
 body.boardV2 #player1SetBox::before,
 body.boardV2 #player2SetBox::before,
 body.boardV2 #player1ScoreBox::before,
@@ -125,17 +180,17 @@ body.boardV2 {
 body.boardV2 #player1NameBox,
 body.boardV2 #player2NameBox {
 	top: 148px !important;
-	width: 360px !important;
+	width: 310px !important;
 	height: 46px;
 	text-align: center !important;
 }
 
 body.boardV2 #player1NameBox {
-	left: 230px !important;
+	left: 280px !important;
 }
 
 body.boardV2 #player2NameBox {
-	right: 230px !important;
+	right: 279px !important;
 }
 
 body.boardV2 #player1NameText,
@@ -151,17 +206,17 @@ body.boardV2 #player2NameText {
 body.boardV2 #player1StateName,
 body.boardV2 #player2StateName {
 	top: 194px !important;
-	width: 360px !important;
+	width: 310px !important;
 	height: 28px;
 	text-align: center !important;
 }
 
 body.boardV2 #player1StateName {
-	left: 230px !important;
+	left: 280px !important;
 }
 
 body.boardV2 #player2StateName {
-	right: 230px !important;
+	right: 279px !important;
 }
 
 body.boardV2 #player1StateText,
@@ -252,61 +307,46 @@ body.boardV2 #currentBoardText {
 	text-shadow: none !important;
 }
 
-/* ---------- Flags (filling the end tabs' inner window) ---------- */
+/* ---------- Flags (round, inside the chrome rings) ---------- */
 
-/* Measured from the video: each tab's dark inner window is about 100x50,
-   at x 99-200 (left) and 1719-1820 (right), y 166-216. The outer end is fully
-   rounded; the inner end runs under the panel's chrome. */
+/* The flag disc is 104px, slightly larger than the ring's opening, so it tucks
+   under the ring. */
 body.boardV2 .cornerFlag {
-	top: 166px;
-	width: 101px;
-	height: 50px;
-	background: #0b1d4a;
+	top: 143px;
+	width: 104px;
+	height: 104px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 40% 35%, #1a3a8a 0%, #0b1d4a 70%);
 	box-shadow: none;
 }
 
+/* With no country chosen the ring still shows, around a plain navy disc. */
+body.boardV2 .cornerFlag[hidden] {
+	display: block;
+}
+
+body.boardV2 .cornerFlag[hidden] img {
+	display: none;
+}
+
 body.boardV2 #player1CornerFlag {
-	left: 97px;
+	left: 155px;
 	right: auto;
-	width: 105px;
-	border-radius: 25px 4px 4px 25px;
 }
 
 body.boardV2 #player2CornerFlag {
-	left: 1719px;
+	left: 1661px;
 	right: auto;
-	border-radius: 4px 25px 25px 4px;
 }
 
-/* Glass over the flag: shading at the rim, a soft sheen across the top, and
-   a light glint that passes over now and then. */
+/* Glass over the flag: soft shading at the rim and a gentle sheen on top. */
 body.boardV2 .cornerFlag::after {
 	display: block;
-	border-radius: inherit;
+	border-radius: 50%;
 	background:
-		linear-gradient(105deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 60%),
-		linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%);
-	background-size: 300% 100%, 100% 100%;
-	background-repeat: no-repeat;
-	background-position: 150% 0, 0 0;
-	box-shadow:
-		inset 0 0 0 1px rgba(0, 0, 0, 0.35),
-		inset 0 3px 6px rgba(0, 0, 0, 0.4),
-		inset 0 -2px 4px rgba(0, 0, 0, 0.25);
-	animation: v2FlagGlint 8s ease-in-out infinite;
-}
-
-body.boardV2 #player2CornerFlag::after {
-	animation-delay: 4s;
-}
-
-@keyframes v2FlagGlint {
-	0%, 70% {
-		background-position: 150% 0, 0 0;
-	}
-	85%, 100% {
-		background-position: -50% 0, 0 0;
-	}
+		radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%),
+		radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.35) 100%);
+	box-shadow: none;
 }
 
 /* A soft fade when the flag changes. */
@@ -325,119 +365,87 @@ body.boardV2 .cornerFlag.flagIn img {
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	body.boardV2 .cornerFlag::after {
-		animation: none;
-	}
-}
+/* ---------- PLAYING: as on the International board ---------- */
 
-/* ---------- PLAYING: a chrome pill on the player's panel ---------- */
-
-/* Made from the board's own materials: a silver chrome rim like the frame,
-   around a dark navy glass face, with white lettering and a small red live
-   light. It sits on the top edge of the playing player's panel (chrome top at
-   y 143), centred over the name (x 410 and 1510), and rises into place when
-   switched on. */
+/* A white ring the same size as the flag's chrome ring (130px), drawn right
+   on top of it, with a soft ripple spreading out from it, and a white
+   "PLAYING" pill with a red live dot overlapping the bottom of the ring. It fades in when switched on. The keyframes
+   playingRingIn, playingRipple and playingLabelIn are shared with the
+   International board (locations/locations.css). */
 body.boardV2 #player1playing,
 body.boardV2 #player2playing {
 	position: fixed;
-	top: 118px;
+	top: 130px;
 	right: auto;
-	width: 124px;
-	height: 28px;
+	width: 130px;
+	height: 130px;
 	padding: 0;
 	box-sizing: border-box;
-	border: none;
-	border-radius: 999px;
-	/* The chrome rim; the glass face sits inset on ::before. */
-	background: linear-gradient(180deg, #ffffff 0%, #d9dee8 30%, #8d96a8 55%, #e9edf3 80%, #9aa3b4 100%);
-	box-shadow:
-		0 3px 6px rgba(0, 0, 0, 0.45),
-		0 0 10px rgba(120, 170, 255, 0.35);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 7px;
-	color: #ffffff;
-	font-family: 'Roboto', sans-serif;
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: 2px;
-	line-height: 1;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-	transform: translateX(-50%);
-	z-index: 2;
-	animation: v2PillRise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* display: flex above would otherwise override the hidden attribute. */
-body.boardV2 #player1playing[hidden],
-body.boardV2 #player2playing[hidden] {
-	display: none;
+	border: 2.5px solid rgba(255, 255, 255, 0.95);
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+	font-size: 0;
+	color: transparent;
+	z-index: 3;
+	animation: playingRingIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 body.boardV2 #player1playing {
-	left: 410px;
+	left: 142px;
 }
 
 body.boardV2 #player2playing {
-	left: 1510px;
+	left: 1648px;
 }
 
-/* The navy glass face, with a soft reflection across its top half. */
-body.boardV2 #player1playing::before,
-body.boardV2 #player2playing::before {
-	content: "";
-	position: absolute;
-	inset: 2px;
-	z-index: -1;
-	border-radius: 999px;
-	background:
-		linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0) 52%),
-		linear-gradient(180deg, #1f4fc4 0%, #0f2a78 55%, #081a4d 100%);
-	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-/* The red live light before the word. */
 body.boardV2 #player1playing::after,
 body.boardV2 #player2playing::after {
 	content: "";
-	order: -1;
-	width: 7px;
-	height: 7px;
-	margin-left: -4px;
+	position: absolute;
+	inset: -2.5px;
+	border: 2px solid rgba(255, 255, 255, 0.9);
 	border-radius: 50%;
-	background: radial-gradient(circle at 35% 30%, #ffc2bc 0%, #ff3b30 50%, #b0060a 100%);
-	box-shadow: 0 0 6px rgba(255, 59, 48, 0.9);
-	animation: v2PillLight 1.6s ease-in-out infinite;
+	animation: playingRipple 2.2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
 }
 
-@keyframes v2PillRise {
-	from {
-		opacity: 0;
-		transform: translateX(-50%) translateY(12px);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(-50%) translateY(0);
-	}
-}
-
-@keyframes v2PillLight {
-	0%, 100% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0.35;
-	}
+body.boardV2 #player1playing::before,
+body.boardV2 #player2playing::before {
+	content: "PLAYING";
+	position: absolute;
+	left: 50%;
+	top: 108px;
+	padding: 3px 10px 3px 20px;
+	border: 1px solid rgba(26, 26, 46, 0.12);
+	border-radius: 999px;
+	background:
+		radial-gradient(circle at 10px 50%, #e53935 0, #e53935 3px, rgba(229, 57, 53, 0) 3.5px),
+		linear-gradient(180deg, #ffffff 0%, #e6eaf2 100%);
+	color: #1a1a2e;
+	font-family: 'Roboto', sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1.6px;
+	line-height: 1.3;
+	white-space: nowrap;
+	text-shadow: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+	transform: translateX(-50%);
+	animation: playingLabelIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
 	body.boardV2 #player1playing,
 	body.boardV2 #player2playing,
+	body.boardV2 #player1playing::before,
+	body.boardV2 #player2playing::before {
+		animation: none;
+	}
+
 	body.boardV2 #player1playing::after,
 	body.boardV2 #player2playing::after {
 		animation: none;
+		opacity: 0;
 	}
 }
 
@@ -449,4 +457,19 @@ body.boardV2 .queenIcon {
 	width: 28px;
 	height: 28px;
 	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+/* No country entered: hide the fine rules too, so no stray dashes show. */
+body.boardV2 .stateRow.isEmpty::before,
+body.boardV2 .stateRow.isEmpty::after {
+	display: none;
+}
+
+/* The board video, with its background keyed out (filter in the page). In
+   "Bottom Option 3" the board sits 48px lower in the frame than in the stills
+   everything else is placed from, so it is moved up 48px to line up. */
+video#v2Board {
+	object-fit: fill;
+	transform: translateY(-48px);
+	filter: url(#v2ChromaKey);
 }

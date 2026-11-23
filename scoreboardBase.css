@@ -1,4 +1,4 @@
-/* Scoreboard V2 Custom Styles */
+/* Shared base styles for scoreboardInternational.html and scoreboardInternationalV2.html. */
 
 /* New scoreboard background image */
 #newScoreboardBackground {
@@ -261,7 +261,7 @@
 }
 
 /* ============================================================
-   V6 control-panel additions (operator-only, never on stream)
+   Control-panel additions (operator-only, never on stream)
    ============================================================ */
 
 /* Give every control-panel column a distinct card look instead of

@@ -1,6 +1,6 @@
 /* Additions for scoreboardInternational.html: country dropdown, flags and
    the control panel layout.
-   Loaded after scoreboardV6.css. */
+   Loaded after scoreboardBase.css. */
 
 /* ---------- On-stream state / country line ---------- */
 
@@ -289,7 +289,7 @@
 	text-align: center;
 }
 
-/* V6's "#matchControlsColumn button { width: 100% }" would stretch the board
+/* The base "#matchControlsColumn button { width: 100% }" rule would stretch the board
    stepper's - and + buttons too, pushing + into the next card. */
 #matchControlsColumn .stepBtn {
 	width: 36px;

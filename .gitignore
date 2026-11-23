@@ -1,3 +1,7 @@
 .agents/
 .claude/
 skills-lock.json
+
+# Designer deliveries: kept locally as source, never committed. The assets the
+# boards use are copied into boardV2/.
+designs/

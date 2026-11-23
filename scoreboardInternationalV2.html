@@ -15,11 +15,8 @@
 		<script type="text/javascript" src="locations/locationPicker.js"></script>
 
 		<!-- Custom font links here -->
-		<link rel="preconnect" href="https://fonts.gstatic.com">
-		<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-		<!-- The board uses the Roboto family throughout, matching the SETS / SCORE / BOARD
-		     lettering in the designer's frame (Roboto Condensed for names and announcements). -->
-		<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&family=Roboto+Condensed:wght@600;700&display=swap" rel="stylesheet">
+		<!-- Fonts are stored in the project (fonts/), so no internet is needed. -->
+		<link rel="stylesheet" type="text/css" href="fonts/fonts.css">
 		<link rel="stylesheet" type="text/css" href="importantFiles/overlay/css/styles.css"></link>
 		<link rel="stylesheet" type="text/css" href="importantFiles/overlay/css/font.css"></link>
 		<link rel="stylesheet" type="text/css" href="importantFiles/overlay/css/contentBoxes.css"></link>
@@ -29,14 +26,11 @@
 		<style id="contentCSS" type="text/css"></style>
 		<link id="contentFile" rel="stylesheet" type="text/css"></link>
 		
-		<!-- Same styling as Scoreboard V6, plus the state/country additions -->
-		<link rel="stylesheet" type="text/css" href="scoreboardV6.css"></link>
+		<!-- Base styles (scoreboardBase.css), plus the state/country additions -->
+		<link rel="stylesheet" type="text/css" href="scoreboardBase.css"></link>
 		<link rel="stylesheet" type="text/css" href="locations/locations.css"></link>
 		<link rel="stylesheet" type="text/css" href="announcements.css"></link>
 		<link rel="stylesheet" type="text/css" href="boardV2/boardV2.css"></link>
-		<script type="text/javascript" src="vendor/lottie/lottie.min.js"></script>
-		<script type="text/javascript" src="boardV2/panels.js"></script>
-		<script type="text/javascript" src="boardV2/top-plate.js"></script>
 		<script type="text/javascript" src="announcements.js"></script>
 	</head>
 	<!-- V2: the new animated board (see boardV2/boardV2.css). -->
@@ -50,21 +44,48 @@
 			<!-- New scoreboard background image -->
 			<div id="newScoreboardBackground"></div>
 
-			<!-- The new board: the Lottie animation behind, the designer's PNG frame on
-			     top (made transparent where the animation shows through). The
-			     announcement plate sits behind the board and slides up from behind it
-			     for announcements (the message box is moved into it by startBoardV2). -->
+			<!-- The board: the designer's video (boardV2/board.mp4), with its
+			     pale mint background removed by the v2ChromaKey filter below. The
+			     announcement plate (boardV2/plate.png) slides up from behind it; the
+			     message box is moved into the plate by startBoardV2. -->
 			<div id="v2Stage" aria-hidden="true">
 				<div id="v2PlateLayer">
-					<div id="v2TopPlate"></div>
-					<img id="v2PlateFrame" src="boardV2/plate-frame.png" alt="">
+					<img id="v2Plate" src="boardV2/plate.png" alt="">
 				</div>
-				<div id="v2Panels"></div>
-				<!-- The chrome end tabs that hold the flags (cut from the designer's
-				     video; the PNG frame doesn't include them). -->
-				<img id="v2EndTabs" src="boardV2/end-tabs.png" alt="">
-				<img id="v2BoardFrame" src="boardV2/board-frame.png" alt="">
+				<video id="v2Board" src="boardV2/board.mp4" autoplay muted loop playsinline></video>
 			</div>
+
+			<!-- Chroma key for a pale background (R228 G255 B187). It works out how far
+			     each pixel's colour is from that key colour and makes only very close
+			     pixels transparent, with a short soft edge:
+			       1. shift each channel so the key colour sits at the middle (0.5)
+			       2. fold around the middle, giving each channel's distance from the key
+			       3. alpha = 6.25 x (sum of distances) - 0.75: fully transparent within
+			          about 0.06 of the key, fully opaque beyond about 0.14
+			       4. keep the video's own colours, with that alpha
+			       5. trim the outermost pixel, where the video blends the board's edge
+			          into the background
+			     A colour filter rather than a canvas, so it also works when the page is
+			     opened as a local file (as OBS does). -->
+			<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+				<filter id="v2ChromaKey" color-interpolation-filters="sRGB">
+					<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 -0.394  0 1 0 0 -0.5  0 0 1 0 -0.233  0 0 0 0 1" result="shifted"></feColorMatrix>
+					<feComponentTransfer in="shifted" result="distance">
+						<feFuncR type="table" tableValues="1 0 1"></feFuncR>
+						<feFuncG type="table" tableValues="1 0 1"></feFuncG>
+						<feFuncB type="table" tableValues="1 0 1"></feFuncB>
+					</feComponentTransfer>
+					<feColorMatrix in="distance" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6.25 6.25 6.25 0 -0.75" result="mask"></feColorMatrix>
+					<feComposite in="SourceGraphic" in2="mask" operator="in" result="keyed"></feComposite>
+					<feMorphology in="keyed" operator="erode" radius="1" result="trimmed"></feMorphology>
+					<feComposite in="keyed" in2="trimmed" operator="in"></feComposite>
+				</filter>
+			</svg>
+
+			<!-- The designer's chrome ring (Single Ring.png), the same one at both ends,
+			     drawn above the round flags so each flag sits inside it. -->
+			<img class="flagRing" id="player1Ring" src="boardV2/ring.png" alt="" aria-hidden="true">
+			<img class="flagRing" id="player2Ring" src="boardV2/ring.png" alt="" aria-hidden="true">
 
 			<!-- divs to contain text content -->
 			<!-- Layout: [White box] → Player 1 Name → Player 1 State → SETS → SCORE → BOARD → SCORE → SETS → Player 2 Name → Player 2 State → [White box] -->
@@ -405,7 +426,7 @@
 		// Long messages (long player names) shrink so the emblem, text and rules
 		// all fit inside the plate. Measured at the full 30px size, uppercase with
 		// the text's letter spacing.
-		const ANNOUNCE_TEXT_ROOM = 430;
+		const ANNOUNCE_TEXT_ROOM = 370;
 		function fitAnnouncementText(message) {
 			const banner = $id('queenPocketedMessage');
 			const canvas = fitAnnouncementText.canvas || (fitAnnouncementText.canvas = document.createElement('canvas'));
@@ -474,18 +495,19 @@
 		}
 
 		// side is the on-screen box ('player1' is always the left one). The flag sits
-		// in the round badge at that end of the scoreboard. Typed names that don't
+		// in the chrome ring at that end of the scoreboard. Typed names that don't
 		// match a listed country show as text with no flag.
 		function showCountry(side, value) {
 			const text = $id(`${side}StateText`);
 			const flag = $id(`${side}Flag`);
 			const country = findLocationOption(COUNTRIES, value);
 			text.textContent = value;
+			text.parentElement.classList.toggle('isEmpty', !value.trim());
 			const box = $id(`${side}CornerFlag`);
 			box.hidden = !country;
 			const code = country ? country.code : '';
 			if (country && box.dataset.code !== code) {
-				flag.src = locationFlagUrl(code);
+				flag.src = locationRoundFlagUrl(code);
 				// Restart the fade-in for the new flag.
 				box.classList.remove('flagIn');
 				void box.offsetWidth;
@@ -635,19 +657,15 @@
 		}
 
 		function startBoardV2() {
-			[['v2Panels', window.BOARD_V2_PANELS], ['v2TopPlate', window.BOARD_V2_TOP_PLATE]].forEach(([id, data]) => {
-				if (!data || !window.lottie) return;
-				lottie.loadAnimation({
-					container: $id(id),
-					renderer: 'svg',
-					loop: true,
-					autoplay: true,
-					animationData: data,
-				});
-			});
+			// Some browsers hold back autoplay until the video is ready.
+			const board = $id('v2Board');
+			if (board.paused) board.play().catch(() => {});
 
 			// The announcement text lives in the plate, so it moves with it.
 			$id('v2PlateLayer').appendChild($id('queenPocketedMessage'));
+
+			// Empty countries start without their fine rules.
+			document.querySelectorAll('.stateRow').forEach((row) => row.classList.toggle('isEmpty', !row.textContent.trim()));
 		}
 
 		// Swapping is its own inverse: running it twice returns everything
