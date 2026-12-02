@@ -28,7 +28,8 @@ body.boardV2 #newScoreboardBackground {
 
 #v2PlateLayer,
 #v2Plate,
-#v2Board {
+#v2Board,
+#v2Frame {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -162,6 +163,31 @@ body.boardV2 .announceRule.right {
 	margin-left: calc(0.5em + 2.05em);
 }
 
+body.boardV2 #queenPocketedMessage.isCompact .announceRule {
+	width: 18px;
+}
+
+body.boardV2 #queenPocketedMessage.isWrapped {
+	white-space: normal;
+	padding: 0 24px;
+	box-sizing: border-box;
+}
+
+body.boardV2 #queenPocketedMessage.isWrapped .announceRule {
+	display: none;
+}
+
+body.boardV2 #queenPocketedMessage.isWrapped .queenEmblem {
+	flex: 0 0 auto;
+}
+
+body.boardV2 #queenPocketedMessage.isWrapped #queenPocketedText {
+	line-height: 1.08;
+	letter-spacing: 0.5px;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
 /* The board image already shows SETS, SCORE and BOARD. */
 body.boardV2 #player1SetBox::before,
 body.boardV2 #player2SetBox::before,
@@ -179,8 +205,8 @@ body.boardV2 {
 
 body.boardV2 #player1NameBox,
 body.boardV2 #player2NameBox {
-	top: 148px !important;
-	width: 310px !important;
+	top: 150px !important;
+	width: 304px !important;
 	height: 46px;
 	text-align: center !important;
 }
@@ -193,6 +219,11 @@ body.boardV2 #player2NameBox {
 	right: 279px !important;
 }
 
+body.boardV2 .playerNameContainer {
+	height: 100%;
+	padding-top: 0;
+}
+
 body.boardV2 #player1NameText,
 body.boardV2 #player2NameText {
 	font-family: 'Roboto Condensed', 'Roboto', sans-serif !important;
@@ -200,6 +231,15 @@ body.boardV2 #player2NameText {
 	font-weight: 700 !important;
 	letter-spacing: 1.5px;
 	text-shadow: 0 2px 6px rgba(0, 10, 40, 0.65) !important;
+}
+
+body.boardV2 #player1NameText.isWrapped,
+body.boardV2 #player2NameText.isWrapped {
+	white-space: normal;
+	line-height: 1.04;
+	letter-spacing: 0.6px;
+	word-break: break-word;
+	text-align: center;
 }
 
 /* The country: smaller, spaced out and soft steel blue, between fine rules. */
@@ -471,5 +511,11 @@ body.boardV2 .stateRow.isEmpty::after {
 video#v2Board {
 	object-fit: fill;
 	transform: translateY(-48px);
+	clip-path: inset(953px 180px 31px 180px);
 	filter: url(#v2ChromaKey);
+}
+
+img#v2Frame {
+	object-fit: fill;
+	filter: url(#v2MagentaKey);
 }

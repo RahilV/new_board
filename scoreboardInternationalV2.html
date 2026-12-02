@@ -53,6 +53,7 @@
 					<img id="v2Plate" src="boardV2/plate.png" alt="">
 				</div>
 				<video id="v2Board" src="boardV2/board.mp4" autoplay muted loop playsinline></video>
+				<img id="v2Frame" src="boardV2/scoreboard.png" alt="">
 			</div>
 
 			<!-- Chroma key for a pale background (R228 G255 B187). It works out how far
@@ -76,6 +77,13 @@
 						<feFuncB type="table" tableValues="1 0 1"></feFuncB>
 					</feComponentTransfer>
 					<feColorMatrix in="distance" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6.25 6.25 6.25 0 -0.75" result="mask"></feColorMatrix>
+					<feComposite in="SourceGraphic" in2="mask" operator="in" result="keyed"></feComposite>
+					<feMorphology in="keyed" operator="erode" radius="1" result="trimmed"></feMorphology>
+					<feComposite in="keyed" in2="trimmed" operator="in"></feComposite>
+				</filter>
+				<filter id="v2MagentaKey" color-interpolation-filters="sRGB">
+					<feColorMatrix in="SourceGraphic" type="matrix" values="-1 0 0 0 1  0 1 0 0 0  0 0 -1 0 1  0 0 0 0 1" result="distance"></feColorMatrix>
+					<feColorMatrix in="distance" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 4 0 -2.6" result="mask"></feColorMatrix>
 					<feComposite in="SourceGraphic" in2="mask" operator="in" result="keyed"></feComposite>
 					<feMorphology in="keyed" operator="erode" radius="1" result="trimmed"></feMorphology>
 					<feComposite in="keyed" in2="trimmed" operator="in"></feComposite>
@@ -174,7 +182,7 @@
 				<div class="fieldRow">
 					<div class="field">
 						<label for="player1NameInput">Name</label>
-						<input type="text" id="player1NameInput" placeholder="Player 1 name" maxlength="24">
+						<input type="text" id="player1NameInput" placeholder="Player 1 name" maxlength="60">
 					</div>
 					<div class="field">
 						<label for="player1StateInput">Country</label>
@@ -248,7 +256,7 @@
 				<div class="fieldRow">
 					<div class="field">
 						<label for="player2NameInput">Name</label>
-						<input type="text" id="player2NameInput" placeholder="Player 2 name" maxlength="24">
+						<input type="text" id="player2NameInput" placeholder="Player 2 name" maxlength="60">
 					</div>
 					<div class="field">
 						<label for="player2StateInput">Country</label>
@@ -395,6 +403,8 @@
 			const p2 = $id('player2QueenIcon');
 			if (p1) p1.style.display = slot === 'player1' ? 'inline' : 'none';
 			if (p2) p2.style.display = slot === 'player2' ? 'inline' : 'none';
+			fitPlayerNameText($id('player1NameText'));
+			fitPlayerNameText($id('player2NameText'));
 		}
 
 		function advanceBoard() {
@@ -423,19 +433,67 @@
 		let plateLowerTimer = null;
 		let plateMessageTimer = null;
 
-		// Long messages (long player names) shrink so the emblem, text and rules
-		// all fit inside the plate. Measured at the full 30px size, uppercase with
-		// the text's letter spacing.
-		const ANNOUNCE_TEXT_ROOM = 370;
+		// Long messages (long player names) shrink on one line down to 22px, then
+		// wrap onto two centered lines inside the 640x68 plate so they stay readable.
+		function countWrappedLines(ctx, text, maxWidth, letterSpacing) {
+			const words = text.split(/\s+/);
+			let lines = 1;
+			let lineWidth = 0;
+			const spaceWidth = ctx.measureText(' ').width + letterSpacing;
+
+			for (const word of words) {
+				const wordWidth = ctx.measureText(word).width + word.length * letterSpacing;
+				if (wordWidth > maxWidth) {
+					if (lineWidth > 0) { lines++; lineWidth = 0; }
+					const extraLines = Math.ceil(wordWidth / maxWidth);
+					lines += extraLines - 1;
+					lineWidth = wordWidth % maxWidth || maxWidth;
+					continue;
+				}
+				const needed = lineWidth === 0 ? wordWidth : lineWidth + spaceWidth + wordWidth;
+				if (needed > maxWidth) {
+					lines++;
+					lineWidth = wordWidth;
+				} else {
+					lineWidth = needed;
+				}
+			}
+			return lines;
+		}
+
 		function fitAnnouncementText(message) {
 			const banner = $id('queenPocketedMessage');
 			const canvas = fitAnnouncementText.canvas || (fitAnnouncementText.canvas = document.createElement('canvas'));
 			const ctx = canvas.getContext('2d');
-			ctx.font = "700 30px 'Roboto Condensed', 'Roboto', sans-serif";
 			const text = message.toUpperCase();
-			const width = ctx.measureText(text).width + text.length * 1.5;
-			const size = Math.max(18, Math.min(30, Math.floor(30 * ANNOUNCE_TEXT_ROOM / width)));
-			banner.style.fontSize = `${size}px`;
+
+			banner.classList.remove('isCompact', 'isWrapped');
+
+			for (let size = 30; size >= 22; size--) {
+				ctx.font = `700 ${size}px 'Roboto Condensed', 'Roboto', sans-serif`;
+				const width = ctx.measureText(text).width + text.length * 1.5;
+				if (width <= 380) {
+					banner.style.fontSize = `${size}px`;
+					return;
+				}
+				if (width <= 460 && size <= 25) {
+					banner.classList.add('isCompact');
+					banner.style.fontSize = `${size}px`;
+					return;
+				}
+			}
+
+			banner.classList.add('isWrapped');
+			for (let size = 23; size >= 15; size--) {
+				ctx.font = `700 ${size}px 'Roboto Condensed', 'Roboto', sans-serif`;
+				const emblemAndPadding = size * 2.1 + 60;
+				const maxTextWidth = 640 - emblemAndPadding;
+				if (countWrappedLines(ctx, text, maxTextWidth, 0.5) <= 2) {
+					banner.style.fontSize = `${size}px`;
+					return;
+				}
+			}
+			banner.style.fontSize = '15px';
 		}
 
 		function showMessage(message, type, key) {
@@ -463,6 +521,24 @@
 			$id('player2Header').textContent = player2Name;
 		}
 
+		// Shrinks long player names to fit on one line down to 22px, then wraps
+		// (23px down to 12px) so names up to 60 chars stay legible inside the box.
+		function fitPlayerNameText(element) {
+			element.classList.remove('isWrapped');
+			element.style.removeProperty('letter-spacing');
+			for (let size = 34; size >= 22; size--) {
+				element.style.setProperty('font-size', `${size}px`, 'important');
+				if (size <= 24) element.style.letterSpacing = '0.8px';
+				if (element.scrollWidth <= element.clientWidth) return;
+			}
+			element.classList.add('isWrapped');
+			for (let size = 23; size >= 12; size--) {
+				element.style.setProperty('font-size', `${size}px`, 'important');
+				element.style.letterSpacing = size <= 20 ? '0px' : '0.4px';
+				if (element.scrollWidth <= element.clientWidth && element.scrollHeight <= 46) return;
+			}
+		}
+
 		// ---------------------------------------------------------------
 		// Wiring: real-time text/number inputs -> on-screen text. Every
 		// numeric field is clamped through Number.isFinite, so a cleared
@@ -472,16 +548,16 @@
 			$id('player1NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player2NameText' : 'player1NameText';
 				$id(target).textContent = event.target.value;
-				// Long names shrink to stay on one line beside the flag.
-				fitLocationText($id(target), 34, 20);
+				// Long names shrink (and wrap to two lines if needed) to stay inside the name box.
+				fitPlayerNameText($id(target));
 				updateLabels();
 			});
 
 			$id('player2NameInput').addEventListener('input', (event) => {
 				const target = playersSwapped ? 'player1NameText' : 'player2NameText';
 				$id(target).textContent = event.target.value;
-				// Long names shrink to stay on one line beside the flag.
-				fitLocationText($id(target), 34, 20);
+				// Long names shrink (and wrap to two lines if needed) to stay inside the name box.
+				fitPlayerNameText($id(target));
 				updateLabels();
 			});
 
